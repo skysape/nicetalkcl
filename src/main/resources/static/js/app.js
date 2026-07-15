@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const REACTION_EMOJIS = ['❤️', '🔥', '❤️‍🔥', '👍', '👎', '😂', '😮', '😢', '👏', '🎉'];
 
 let myProfile = null;
-let pendingRegisterEmail = null;
+
 
 const peopleCache = {};      // userId -> { nickname, avatarUrl }
 let friendsCache = [];
@@ -48,12 +48,10 @@ function applyTheme(theme) {
 function showAuthView(view) {
   $('authLoginView').classList.toggle('hidden', view !== 'login');
   $('authRegisterView').classList.toggle('hidden', view !== 'register');
-  $('authConfirmView').classList.toggle('hidden', view !== 'confirm');
 }
 
 $('goToRegisterLink').addEventListener('click', () => showAuthView('register'));
 $('goToLoginLink').addEventListener('click', () => showAuthView('login'));
-$('backToRegisterLink').addEventListener('click', () => showAuthView('register'));
 
 $('loginSubmitBtn').addEventListener('click', async () => {
   const usernameOrEmail = $('loginUsernameOrEmail').value.trim();
@@ -65,6 +63,19 @@ $('loginSubmitBtn').addEventListener('click', async () => {
     await onLoggedIn();
   } catch (e) {
     $('loginError').textContent = e.message;
+  }
+});
+
+$('registerSubmitBtn').addEventListener('click', async () => {
+  const username = $('regUsername').value.trim();
+  const password = $('regPassword').value;
+  $('registerError').textContent = '';
+  try {
+    const data = await Api.post('/api/auth/register', { username, password });
+    Api.setToken(data.token);
+    await onLoggedIn();
+  } catch (e) {
+    $('registerError').textContent = e.message;
   }
 });
 

@@ -23,26 +23,15 @@
         <div class="switch-link" id="goToRegisterLink" data-i18n="no_account">No account? Sign up</div>
       </div>
 
-      <!-- REGISTER STEP 1 -->
+      <!-- REGISTER -->
       <div id="authRegisterView" class="hidden">
         <h2 data-i18n="register_title">Sign up</h2>
         <div class="error-text" id="registerError"></div>
         <input type="text" id="regUsername" data-i18n-placeholder="username" placeholder="Username">
-        <input type="email" id="regEmail" data-i18n-placeholder="email" placeholder="E-mail">
         <input type="password" id="regPassword" data-i18n-placeholder="password" placeholder="Password">
         <div class="hint-text" data-i18n="password_hint">At least 8 characters, letters and digits only.</div>
-        <button id="registerRequestCodeBtn" data-i18n="send_code">Send code</button>
+        <button id="registerSubmitBtn">Sign up</button>
         <div class="switch-link" id="goToLoginLink" data-i18n="have_account">Already have an account? Log in</div>
-      </div>
-
-      <!-- REGISTER STEP 2: confirm code -->
-      <div id="authConfirmView" class="hidden">
-        <h2 data-i18n="confirm_email_title">Confirm e-mail</h2>
-        <div class="error-text" id="confirmError"></div>
-        <div class="hint-text" id="confirmEmailHint"></div>
-        <input type="text" id="confirmCode" data-i18n-placeholder="code" placeholder="Code from e-mail">
-        <button id="confirmCodeBtn" data-i18n="confirm">Confirm</button>
-        <div class="switch-link" id="backToRegisterLink" data-i18n="back">Back</div>
       </div>
 
     </div>
