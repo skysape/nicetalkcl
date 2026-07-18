@@ -4,6 +4,8 @@ import com.example.discordclone.model.User;
 import com.example.discordclone.repository.UserRepository;
 import com.example.discordclone.service.PasswordValidator;
 import com.example.discordclone.security.TokenStore;
+import com.example.discordclone.util.IpUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +32,7 @@ public class AuthController {
     public record LoginRequest(String usernameOrEmail, String password) {}
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest req, HttpServletRequest request) {
         if (req.username() == null || req.username().isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Введите логин"));
         }
@@ -46,6 +48,7 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(req.password()));
         user.setNickname(req.username().trim());
         user.setLastPasswordChangeAt(Instant.now());
+        user.setLastKnownIp(IpUtils.resolveClientIp(request));
         userRepository.save(user);
 
         String token = tokenStore.createToken(user.getId());
@@ -53,7 +56,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest req) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest req, HttpServletRequest request) {
         if (req.usernameOrEmail() == null) {
             return ResponseEntity.status(401).body(Map.of("error", "Неверный логин или пароль"));
         }
@@ -66,6 +69,9 @@ public class AuthController {
             return ResponseEntity.status(401).body(Map.of("error", "Неверный логин или пароль"));
         }
         User user = userOpt.get();
+        user.setLastKnownIp(IpUtils.resolveClientIp(request));
+        userRepository.save(user);
+
         String token = tokenStore.createToken(user.getId());
         return ResponseEntity.ok(buildLoginResponse(user, token));
     }
@@ -79,6 +85,7 @@ public class AuthController {
         result.put("avatarUrl", user.getAvatarUrl());
         result.put("language", user.getLanguage());
         result.put("theme", user.getTheme());
+        result.put("siteRole", user.getSiteRole().name());
         return result;
     }
 }

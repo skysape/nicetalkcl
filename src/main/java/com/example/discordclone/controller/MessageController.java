@@ -21,12 +21,13 @@ public class MessageController {
     private final GroupRoleRepository groupRoleRepository;
     private final GroupChannelRepository groupChannelRepository;
     private final ReactionRepository reactionRepository;
+    private final SiteMuteRepository siteMuteRepository;
     private final RealtimeHub hub;
 
     public MessageController(MessageRepository messageRepository, UserRepository userRepository,
                               FriendshipRepository friendshipRepository, GroupMemberRepository groupMemberRepository,
                               GroupRoleRepository groupRoleRepository, GroupChannelRepository groupChannelRepository,
-                              ReactionRepository reactionRepository, RealtimeHub hub) {
+                              ReactionRepository reactionRepository, SiteMuteRepository siteMuteRepository, RealtimeHub hub) {
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
@@ -34,7 +35,12 @@ public class MessageController {
         this.groupRoleRepository = groupRoleRepository;
         this.groupChannelRepository = groupChannelRepository;
         this.reactionRepository = reactionRepository;
+        this.siteMuteRepository = siteMuteRepository;
         this.hub = hub;
+    }
+
+    private boolean isSiteMuted(Long userId) {
+        return !siteMuteRepository.findByTargetUserIdAndRevokedFalseAndExpiresAtAfter(userId, Instant.now()).isEmpty();
     }
 
     private Long me() {
@@ -46,17 +52,20 @@ public class MessageController {
     public record ReactionRequest(String emoji) {}
 
     private Map<String, Object> dto(Message m) {
+        return dto(m, me());
+    }
+
+    private Map<String, Object> dto(Message m, Long viewerId) {
         List<Reaction> reactions = reactionRepository.findByMessageId(m.getId());
         Map<String, List<Long>> byEmoji = new LinkedHashMap<>();
         for (Reaction r : reactions) {
             byEmoji.computeIfAbsent(r.getEmoji(), k -> new ArrayList<>()).add(r.getUserId());
         }
-        Long myId = me();
         List<Map<String, Object>> reactionSummary = byEmoji.entrySet().stream()
                 .map(e -> Map.<String, Object>of(
                         "emoji", e.getKey(),
                         "count", e.getValue().size(),
-                        "reactedByMe", e.getValue().contains(myId)
+                        "reactedByMe", e.getValue().contains(viewerId)
                 )).toList();
 
         Map<String, Object> map = new HashMap<>();
@@ -99,6 +108,9 @@ public class MessageController {
         }
         if (!areFriends(myId, friendId)) {
             return ResponseEntity.status(403).body(Map.of("error", "Вы не друзья"));
+        }
+        if (isSiteMuted(myId)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Вы замьючены администрацией и не можете отправлять сообщения"));
         }
         Message m = new Message();
         m.setSenderId(myId);
@@ -146,6 +158,9 @@ public class MessageController {
         GroupMember member = memberOpt.get();
         if (member.isMutedInChat()) {
             return ResponseEntity.status(403).body(Map.of("error", "Вы заглушены в чате этой группы"));
+        }
+        if (isSiteMuted(myId)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Вы замьючены администрацией и не можете отправлять сообщения"));
         }
 
         GroupRole role = member.getRoleId() != null ? groupRoleRepository.findById(member.getRoleId()).orElse(null) : null;
@@ -197,7 +212,7 @@ public class MessageController {
         messageRepository.save(m);
 
         Map<String, Object> dto = dto(m);
-        notifyMessageUpdate(m, "message_edited", dto);
+        broadcastPerViewerUpdate(m, "message_edited");
         return ResponseEntity.ok(dto);
     }
 
@@ -247,6 +262,27 @@ public class MessageController {
         }
     }
 
+    /**
+     * Как notifyMessageUpdate, но пересчитывает dto (включая reactedByMe) ОТДЕЛЬНО для
+     * каждого получателя — иначе получатель видел бы "reactedByMe" того, кто прислал событие,
+     * а не своё собственное значение.
+     */
+    private void broadcastPerViewerUpdate(Message m, String type) {
+        Long myId = me();
+        if (m.getReceiverId() != null) {
+            Long other = m.getSenderId().equals(myId) ? m.getReceiverId() : m.getSenderId();
+            hub.sendTo(other, type, dto(m, other));
+        } else if (m.getChannelId() != null) {
+            GroupChannel channel = groupChannelRepository.findById(m.getChannelId()).orElse(null);
+            if (channel != null) {
+                groupMemberRepository.findByGroupId(channel.getGroupId()).stream()
+                        .map(GroupMember::getUserId)
+                        .filter(id -> !id.equals(myId))
+                        .forEach(memberId -> hub.sendTo(memberId, type, dto(m, memberId)));
+            }
+        }
+    }
+
     // ---------- Реакции ----------
 
     @PostMapping("/{messageId}/reactions")
@@ -271,10 +307,15 @@ public class MessageController {
             }
         }
 
-        Optional<Reaction> existing = reactionRepository.findByMessageIdAndUserIdAndEmoji(messageId, myId, req.emoji());
-        if (existing.isPresent()) {
-            reactionRepository.delete(existing.get());
-        } else {
+        // Разрешена только ОДНА реакция от пользователя на сообщение: если уже стоит
+        // какая-то реакция — она снимается, и (если эмодзи было другим) ставится новая.
+        List<Reaction> myExisting = reactionRepository.findByMessageId(messageId).stream()
+                .filter(r -> r.getUserId().equals(myId))
+                .toList();
+        boolean hadSameEmoji = myExisting.stream().anyMatch(r -> r.getEmoji().equals(req.emoji()));
+        reactionRepository.deleteAll(myExisting);
+
+        if (!hadSameEmoji) {
             Reaction r = new Reaction();
             r.setMessageId(messageId);
             r.setUserId(myId);
@@ -282,8 +323,8 @@ public class MessageController {
             reactionRepository.save(r);
         }
 
-        Map<String, Object> dto = dto(m);
-        notifyMessageUpdate(m, "message_reaction_updated", dto);
-        return ResponseEntity.ok(dto);
+        Map<String, Object> actorDto = dto(m, myId);
+        broadcastPerViewerUpdate(m, "message_reaction_updated");
+        return ResponseEntity.ok(actorDto);
     }
 }

@@ -45,6 +45,7 @@ public class ProfileController {
         result.put("language", u.getLanguage() == null ? "en" : u.getLanguage());
         result.put("theme", u.getTheme() == null ? "dark" : u.getTheme());
         result.put("email", u.getEmail() == null ? "" : u.getEmail());
+        result.put("siteRole", u.getSiteRole().name());
         return ResponseEntity.ok(result);
     }
 

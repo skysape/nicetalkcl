@@ -16,7 +16,6 @@
   "confirm": "Пацвердзіць",
   "back": "Назад",
   "logout": "Выйсці",
-
   "friends_tab": "Сябры",
   "friends_title": "Сябры",
   "add_friend_placeholder": "Увядзіце логін карыстальніка",
@@ -32,7 +31,6 @@
   "no_requests": "Няма ўваходных заявак",
   "no_outgoing": "Няма выходных заявак",
   "empty_state_hint": "Абярыце сябра або групу злева, каб пачаць перапіску",
-
   "groups_title": "Групы",
   "group_name_placeholder": "Назва групы",
   "create_group": "Стварыць групу",
@@ -46,13 +44,11 @@
   "mute_in_chat": "Заглушыць у чаце",
   "unmute_in_chat": "Зняць заглушэнне",
   "assign_role": "Прызначыць тытул",
-
   "settings": "Налады",
   "settings_account": "Акаўнт",
   "settings_voice": "Голас",
   "settings_appearance": "Выгляд",
   "settings_language": "Мова",
-
   "nickname_label": "Нікнэйм",
   "save": "Захаваць",
   "change": "Змяніць",
@@ -65,13 +61,11 @@
   "change_password": "Змяніць пароль",
   "change_email": "Змяніць пошту",
   "verify_new_email": "Код дасланы на новую пошту",
-
   "mic_device": "Мікрафон",
   "mic_volume": "Гучнасць мікрафона",
   "theme_label": "Тэма",
   "theme_dark": "Цёмная",
   "theme_light": "Светлая",
-
   "channels": "Каналы",
   "text_channels": "Тэкставыя каналы",
   "voice_channels": "Галасавыя каналы",
@@ -83,7 +77,6 @@
   "voice_channel": "Галасавы",
   "create": "Стварыць",
   "channel_limit_reached": "Дасягнуты ліміт (максімум 5 кожнага тыпу)",
-
   "group_roles": "Тытулы",
   "add_role": "Дадаць тытул",
   "role_name": "Назва тытула",
@@ -97,7 +90,6 @@
   "slow_mode_seconds": "Антыспам, секунды (0-60)",
   "save_role": "Захаваць",
   "delete_role": "Выдаліць",
-
   "type_message": "Напісаць паведамленне...",
   "no_messages": "Пакуль няма паведамленняў",
   "send": "Даслаць",
@@ -106,7 +98,6 @@
   "delete_message": "Выдаліць",
   "react": "Рэакцыя",
   "you_are_muted_in_chat": "Вы заглушаны ў гэтым чаце",
-
   "online": "у сетцы",
   "incoming_call": "Уваходны званок",
   "connecting": "Злучэнне...",
@@ -118,12 +109,29 @@
   "undeafen": "Уключыць гук",
   "volume_for": "Гучнасць",
   "right_click_hint": "ПКМ па ўдзельніку падчас званка — рэгуліроўка гучнасці",
-
   "you_were_muted_notice": "Мадэратар заглушыў ваш мікрафон",
   "you_were_deafened_notice": "Мадэратар выключыў вам гук",
   "kicked_notice": "Вас выключылі з групы",
-
   "avatar_label": "Аватарка",
   "choose_avatar": "Выбраць фота",
-  "close": "Закрыць"
+  "close": "Закрыць",
+  "admin_panel": "Адмін-панэль",
+  "admin_moderation": "Мадэрацыя",
+  "admin_log": "Журнал",
+  "admin_search_placeholder": "Пошук па логіне...",
+  "search": "Знайсці",
+  "admin_registered": "Рэгістрацыя",
+  "admin_muted_until": "Замучаны да",
+  "admin_cannot_act_on_staff": "Нельга ужываць санкцыі да адміна/мадэратара",
+  "admin_ban_title": "Бан (па IP)",
+  "admin_hours_label": "Гадзіны (1-9999)",
+  "admin_reason_label": "Прычына",
+  "admin_ban_action": "Забаніць",
+  "admin_unban_action": "Разбаніць",
+  "admin_mute_title": "Мут па ўсім сайце",
+  "admin_mute_action": "Замучыць",
+  "admin_unmute_action": "Размучыць",
+  "admin_moderator_title": "Статус мадэратара",
+  "admin_grant_moderator": "Выдаць модерку",
+  "admin_revoke_moderator": "Забраць модерку"
 }

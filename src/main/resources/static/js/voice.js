@@ -119,7 +119,18 @@ const Voice = {
 
   async buildMicStream() {
     const constraints = { audio: this.micDeviceId ? { deviceId: { exact: this.micDeviceId } } : true };
-    const rawStream = await navigator.mediaDevices.getUserMedia(constraints);
+    let rawStream;
+    try {
+      rawStream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (e) {
+      // сохранённое устройство могло отключиться/пропасть — пробуем с настройками по умолчанию,
+      // прежде чем окончательно сдаться (иначе звонок молча не начинался бы вовсе)
+      if (this.micDeviceId) {
+        rawStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } else {
+        throw e;
+      }
+    }
     if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     const source = this.audioCtx.createMediaStreamSource(rawStream);

@@ -16,7 +16,6 @@
   "confirm": "Confirm",
   "back": "Back",
   "logout": "Log out",
-
   "friends_tab": "Friends",
   "friends_title": "Friends",
   "add_friend_placeholder": "Enter username",
@@ -32,7 +31,6 @@
   "no_requests": "No incoming requests",
   "no_outgoing": "No outgoing requests",
   "empty_state_hint": "Select a friend or a group on the left to start chatting",
-
   "groups_title": "Groups",
   "group_name_placeholder": "Group name",
   "create_group": "Create group",
@@ -46,13 +44,11 @@
   "mute_in_chat": "Mute in chat",
   "unmute_in_chat": "Unmute in chat",
   "assign_role": "Assign role",
-
   "settings": "Settings",
   "settings_account": "Account",
   "settings_voice": "Voice",
   "settings_appearance": "Appearance",
   "settings_language": "Language",
-
   "nickname_label": "Nickname",
   "save": "Save",
   "change": "Change",
@@ -65,13 +61,11 @@
   "change_password": "Change password",
   "change_email": "Change e-mail",
   "verify_new_email": "A code was sent to the new e-mail",
-
   "mic_device": "Microphone",
   "mic_volume": "Microphone volume",
   "theme_label": "Theme",
   "theme_dark": "Dark",
   "theme_light": "Light",
-
   "channels": "Channels",
   "text_channels": "Text channels",
   "voice_channels": "Voice channels",
@@ -83,7 +77,6 @@
   "voice_channel": "Voice",
   "create": "Create",
   "channel_limit_reached": "Limit reached (max 5 per type)",
-
   "group_roles": "Roles",
   "add_role": "Add role",
   "role_name": "Role name",
@@ -97,7 +90,6 @@
   "slow_mode_seconds": "Slow mode (seconds, 0-60)",
   "save_role": "Save",
   "delete_role": "Delete",
-
   "type_message": "Type a message...",
   "no_messages": "No messages yet",
   "send": "Send",
@@ -106,7 +98,6 @@
   "delete_message": "Delete",
   "react": "React",
   "you_are_muted_in_chat": "You are muted in this chat",
-
   "online": "online",
   "incoming_call": "Incoming call",
   "connecting": "Connecting...",
@@ -118,12 +109,29 @@
   "undeafen": "Undeafen",
   "volume_for": "Volume",
   "right_click_hint": "Right-click a participant during a call to adjust their volume",
-
   "you_were_muted_notice": "A moderator muted your microphone",
   "you_were_deafened_notice": "A moderator deafened you",
   "kicked_notice": "You were removed from the group",
-
   "avatar_label": "Avatar",
   "choose_avatar": "Choose photo",
-  "close": "Close"
+  "close": "Close",
+  "admin_panel": "Admin panel",
+  "admin_moderation": "Moderation",
+  "admin_log": "Log",
+  "admin_search_placeholder": "Search by username...",
+  "search": "Search",
+  "admin_registered": "Registered",
+  "admin_muted_until": "Muted until",
+  "admin_cannot_act_on_staff": "Can't take action against an admin/moderator",
+  "admin_ban_title": "Ban (by IP)",
+  "admin_hours_label": "Hours (1-9999)",
+  "admin_reason_label": "Reason",
+  "admin_ban_action": "Ban",
+  "admin_unban_action": "Unban",
+  "admin_mute_title": "Site-wide mute",
+  "admin_mute_action": "Mute",
+  "admin_unmute_action": "Unmute",
+  "admin_moderator_title": "Moderator status",
+  "admin_grant_moderator": "Grant moderator",
+  "admin_revoke_moderator": "Revoke moderator"
 }

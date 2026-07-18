@@ -1,0 +1,24 @@
+services:
+  discord-clone:
+    build: .
+    container_name: discord-clone
+    ports:
+      - "8080:8080"
+    environment:
+      # ----- Почта (без этого код подтверждения при регистрации не уйдёт) -----
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: 587
+      SPRING_MAIL_USERNAME: your_email@gmail.com
+      SPRING_MAIL_PASSWORD: your_app_password
+      APP_MAIL_FROM: your_email@gmail.com
+
+      # ----- TURN-сервер (без этого звонки между разными IP/сетями не слышны) -----
+      APP_WEBRTC_TURN_URL: turn:your-turn-host:3478
+      APP_WEBRTC_TURN_USERNAME: turn_username
+      APP_WEBRTC_TURN_CREDENTIAL: turn_credential
+    volumes:
+      # база H2 (друзья, группы, сообщения и т.д.) — переживает пересборку/рестарт контейнера
+      - ./data:/app/data
+      # загруженные аватарки
+      - ./uploads:/app/uploads
+    restart: unless-stopped

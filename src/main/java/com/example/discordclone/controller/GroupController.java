@@ -153,6 +153,7 @@ public class GroupController {
                     map.put("roleId", gm.getRoleId());
                     map.put("roleName", role == null ? "" : role.getName());
                     map.put("mutedInChat", gm.isMutedInChat());
+                    map.put("siteRole", u.getSiteRole().name());
                     return map;
                 })
                 .filter(m -> m != null)

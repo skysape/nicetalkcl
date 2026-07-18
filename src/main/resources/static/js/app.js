@@ -3,10 +3,20 @@
 // ============================================================================
 
 const $ = (id) => document.getElementById(id);
+
+// Глобальная страховка: если где-то падает необработанная ошибка/промис,
+// показываем это пользователю тостом вместо того, чтобы кнопка молча "не работала".
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('Unhandled promise rejection:', event.reason);
+  const msg = (event.reason && event.reason.message) ? event.reason.message : String(event.reason);
+  toast('⚠️ ' + msg);
+});
+window.addEventListener('error', (event) => {
+  console.error('Unhandled error:', event.error || event.message);
+});
 const REACTION_EMOJIS = ['❤️', '🔥', '❤️‍🔥', '👍', '👎', '😂', '😮', '😢', '👏', '🎉'];
 
 let myProfile = null;
-
 
 const peopleCache = {};      // userId -> { nickname, avatarUrl }
 let friendsCache = [];
@@ -21,7 +31,15 @@ let currentChat = null;
 let callSideWidth = parseInt(localStorage.getItem('callSideWidth') || '88', 10);
 
 function cachePerson(p) {
-  peopleCache[p.id] = { nickname: p.nickname || p.username, avatarUrl: p.avatarUrl || '' };
+  peopleCache[p.id] = { nickname: p.nickname || p.username, avatarUrl: p.avatarUrl || '', siteRole: p.siteRole || 'USER' };
+}
+
+// Админ — зелёный курсив, модератор — синий. Используется везде, где выводится ник.
+function styledNameHtml(nickname, siteRole) {
+  const escaped = escapeHtml(nickname);
+  if (siteRole === 'ADMIN') return `<span class="site-role-admin">${escaped}</span>`;
+  if (siteRole === 'MODERATOR') return `<span class="site-role-moderator">${escaped}</span>`;
+  return escaped;
 }
 
 function defaultAvatar(name) {
@@ -79,35 +97,6 @@ $('registerSubmitBtn').addEventListener('click', async () => {
   }
 });
 
-$('registerRequestCodeBtn').addEventListener('click', async () => {
-  const username = $('regUsername').value.trim();
-  const email = $('regEmail').value.trim();
-  const password = $('regPassword').value;
-  $('registerError').textContent = '';
-  try {
-    await Api.post('/api/auth/register/request-code', { username, email, password });
-    pendingRegisterEmail = email;
-    $('confirmEmailHint').textContent = I18N.t('verify_new_email') + ': ' + email;
-    $('confirmError').textContent = '';
-    $('confirmCode').value = '';
-    showAuthView('confirm');
-  } catch (e) {
-    $('registerError').textContent = e.message;
-  }
-});
-
-$('confirmCodeBtn').addEventListener('click', async () => {
-  const code = $('confirmCode').value.trim();
-  $('confirmError').textContent = '';
-  try {
-    const data = await Api.post('/api/auth/register/confirm', { email: pendingRegisterEmail, code });
-    Api.setToken(data.token);
-    await onLoggedIn();
-  } catch (e) {
-    $('confirmError').textContent = e.message;
-  }
-});
-
 $('logoutBtn').addEventListener('click', () => {
   Voice.endCall(true);
   Api.setToken(null);
@@ -124,6 +113,7 @@ async function onLoggedIn() {
 
   cachePerson(myProfile);
   renderMyProfileHeader();
+  setupAdminTabVisibility();
 
   Voice.myNickname = myProfile.nickname;
   await Voice.loadIceServers();
@@ -360,13 +350,16 @@ async function renderFriendsSubtabContent() {
       row.className = 'list-card';
       row.innerHTML = `
         <img class="avatar-small" src="${f.avatarUrl || defaultAvatar(f.nickname)}">
-        <div class="name">${escapeHtml(f.nickname)}${f.online ? '<span class="online-dot"></span>' : ''}</div>
+        <div class="name">${styledNameHtml(f.nickname, f.siteRole)}${f.online ? '<span class="online-dot"></span>' : ''}</div>
         <button class="btn-call" data-a="chat">💬</button>
         <button class="btn-call" data-a="call">${I18N.t('call')}</button>
         <button class="btn-remove" data-a="remove">${I18N.t('remove_friend')}</button>
       `;
       row.querySelector('[data-a="chat"]').addEventListener('click', () => openChat('direct', f.id, f.nickname));
-      row.querySelector('[data-a="call"]').addEventListener('click', () => Voice.startCall(f.id, f.nickname));
+      row.querySelector('[data-a="call"]').addEventListener('click', async () => {
+        try { await Voice.startCall(f.id, f.nickname); }
+        catch (e) { toast('Не удалось начать звонок: ' + e.message); }
+      });
       row.querySelector('[data-a="remove"]').addEventListener('click', async () => {
         await Api.del(`/api/friends/${f.id}`);
         await loadFriends(); renderRail(); renderFriendsSubtabContent();
@@ -578,7 +571,10 @@ function renderChannelsCol() {
     item.className = 'channel-item';
     item.textContent = '🔊 ' + c.name;
     item.title = c.description || '';
-    item.addEventListener('click', () => Voice.joinGroupCall(c.id, c.name));
+    item.addEventListener('click', async () => {
+      try { await Voice.joinGroupCall(c.id, c.name); }
+      catch (e) { toast('Не удалось подключиться к каналу: ' + e.message); }
+    });
     voiceList.appendChild(item);
   });
 
@@ -641,7 +637,7 @@ function appendChatMessage(m) {
           ${canEdit ? '<button data-a="edit">✏️</button>' : ''}
           ${canDelete ? '<button data-a="delete">🗑️</button>' : ''}
         </div>
-        <div class="meta">${!mine ? escapeHtml(person.nickname) + ' · ' : ''}${time}${m.edited ? '<span class="edited-tag">' + I18N.t('edited') + '</span>' : ''}</div>
+        <div class="meta">${!mine ? styledNameHtml(person.nickname, person.siteRole) + ' · ' : ''}${time}${m.edited ? '<span class="edited-tag">' + I18N.t('edited') + '</span>' : ''}</div>
         <div class="msg-content">${escapeHtml(m.content)}</div>
       </div>
       <div class="reactions-row" id="reactions-${m.id}"></div>
@@ -814,7 +810,7 @@ async function openMembersModal() {
     row.innerHTML = `
       <img class="avatar-small" src="${m.avatarUrl || defaultAvatar(m.nickname)}">
       <div class="member-row-extra" style="flex:1">
-        <span class="name" style="flex:none">${escapeHtml(m.nickname)}${m.online ? '<span class="online-dot"></span>' : ''}</span>
+        <span class="name" style="flex:none">${styledNameHtml(m.nickname, m.siteRole)}${m.online ? '<span class="online-dot"></span>' : ''}</span>
         ${m.roleName ? `<span class="role-badge">${escapeHtml(m.roleName)}</span>` : ''}
       </div>
       ${currentChat.isOwner ? `<select data-a="role"></select>` : ''}
@@ -970,7 +966,14 @@ $('addRoleBtn').addEventListener('click', () => {
 // SETTINGS
 // ============================================================================
 
-$('settingsBtn').addEventListener('click', openSettingsModal);
+$('settingsBtn').addEventListener('click', async () => {
+  try {
+    await openSettingsModal();
+  } catch (e) {
+    console.error(e);
+    toast('Не удалось открыть настройки: ' + e.message);
+  }
+});
 $('settingsCloseBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
 
 document.querySelectorAll('.settings-tab').forEach(tab => {
@@ -983,11 +986,20 @@ document.querySelectorAll('.settings-tab').forEach(tab => {
 });
 
 async function openSettingsModal() {
-  await renderAccountPane();
-  renderVoicePane();
+  // Модалку открываем сразу — если какая-то вкладка не подгрузится (ошибка сети и т.п.),
+  // это не должно мешать открытию настроек целиком.
+  $('settingsModal').classList.remove('hidden');
+  try {
+    await renderAccountPane();
+  } catch (e) {
+    console.error(e);
+    $('settingsPaneAccount').innerHTML = `<div class="error-text">${e.message}</div>`;
+  }
+  try {
+    renderVoicePane();
+  } catch (e) { console.error(e); }
   renderAppearancePane();
   renderLanguagePane();
-  $('settingsModal').classList.remove('hidden');
 }
 
 async function renderAccountPane() {
@@ -1177,6 +1189,210 @@ function renderLanguagePane() {
 }
 
 // ============================================================================
+// АДМИН / МОДЕРАТОР ПАНЕЛЬ
+// ============================================================================
+
+function setupAdminTabVisibility() {
+  const isStaff = myProfile.siteRole === 'ADMIN' || myProfile.siteRole === 'MODERATOR';
+  $('adminTabBtn').classList.toggle('hidden', !isStaff);
+}
+
+$('adminTabBtn').addEventListener('click', async () => {
+  try {
+    $('adminModal').classList.remove('hidden');
+    $('adminSelectedUser').innerHTML = '';
+    $('adminSearchResults').innerHTML = '';
+    $('adminSearchInput').value = '';
+  } catch (e) { toast(e.message); }
+});
+$('adminCloseBtn').addEventListener('click', () => $('adminModal').classList.add('hidden'));
+
+document.querySelectorAll('#adminModal .settings-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#adminModal .settings-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const pane = tab.dataset.adminPane;
+    $('adminPaneModerate').classList.toggle('hidden', pane !== 'moderate');
+    $('adminPaneLog').classList.toggle('hidden', pane !== 'log');
+    if (pane === 'log') loadAdminLog();
+  });
+});
+
+$('adminSearchBtn').addEventListener('click', async () => {
+  const q = $('adminSearchInput').value.trim();
+  if (!q) return;
+  try {
+    const results = await Api.get(`/api/admin/users/search?q=${encodeURIComponent(q)}`);
+    const container = $('adminSearchResults');
+    container.innerHTML = '';
+    results.forEach(u => {
+      const row = document.createElement('div');
+      row.className = 'list-card';
+      row.style.cursor = 'pointer';
+      row.innerHTML = `
+        <img class="avatar-small" src="${u.avatarUrl || defaultAvatar(u.nickname)}">
+        <div class="name">${styledNameHtml(u.nickname, u.siteRole)} <span style="color:var(--text-muted);font-weight:400;">@${escapeHtml(u.username)}</span></div>
+      `;
+      row.addEventListener('click', () => renderAdminSelectedUser(u));
+      container.appendChild(row);
+    });
+    if (results.length === 0) container.innerHTML = `<div style="color:var(--text-muted)">∅</div>`;
+  } catch (e) { toast(e.message); }
+});
+$('adminSearchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('adminSearchBtn').click(); });
+
+function renderAdminSelectedUser(u) {
+  const isAdmin = myProfile.siteRole === 'ADMIN';
+  const isMuted = u.mutedUntil && u.mutedUntil > Date.now();
+  const container = $('adminSelectedUser');
+
+  container.innerHTML = `
+    <div class="list-card" style="margin-top:16px;">
+      <img class="avatar-small" src="${u.avatarUrl || defaultAvatar(u.nickname)}">
+      <div style="flex:1">
+        <div class="name">${styledNameHtml(u.nickname, u.siteRole)} <span style="color:var(--text-muted);font-weight:400;">@${escapeHtml(u.username)}</span></div>
+        ${isAdmin ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+          ${u.email ? escapeHtml(u.email) + ' · ' : ''}IP: ${escapeHtml(u.lastKnownIp || '—')} ·
+          ${I18N.t('admin_registered')}: ${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}
+        </div>` : ''}
+        ${isMuted ? `<div style="font-size:12px;color:var(--danger);margin-top:4px;">${I18N.t('admin_muted_until')} ${new Date(u.mutedUntil).toLocaleString()}${u.muteReason ? ' — ' + escapeHtml(u.muteReason) : ''}</div>` : ''}
+      </div>
+    </div>
+
+    ${u.siteRole !== 'USER' ? `<div class="hint-text">${I18N.t('admin_cannot_act_on_staff')}</div>` : `
+    <div class="role-card">
+      <div class="role-card-header"><b>${I18N.t('admin_ban_title')}</b></div>
+      <div class="settings-field">
+        <label>${I18N.t('admin_hours_label')}</label>
+        <input type="number" min="1" max="9999" value="24" id="adminBanHours">
+      </div>
+      <div class="settings-field">
+        <label>${I18N.t('admin_reason_label')}</label>
+        <input type="text" id="adminBanReason">
+      </div>
+      <button class="danger-btn" id="adminBanBtn">${I18N.t('admin_ban_action')}</button>
+    </div>
+
+    <div class="role-card">
+      <div class="role-card-header"><b>${I18N.t('admin_mute_title')}</b></div>
+      <div class="settings-field">
+        <label>${I18N.t('admin_hours_label')}</label>
+        <input type="number" min="1" max="9999" value="24" id="adminMuteHours">
+      </div>
+      <div class="settings-field">
+        <label>${I18N.t('admin_reason_label')}</label>
+        <input type="text" id="adminMuteReason">
+      </div>
+      <button class="danger-btn" id="adminMuteBtn">${I18N.t('admin_mute_action')}</button>
+      ${isMuted ? `<button class="primary-btn" id="adminUnmuteBtn" style="margin-left:6px;">${I18N.t('admin_unmute_action')}</button>` : ''}
+    </div>
+
+    ${isAdmin ? `
+    <div class="role-card">
+      <div class="role-card-header"><b>${I18N.t('admin_moderator_title')}</b></div>
+      <button class="primary-btn" id="adminGrantModBtn">${I18N.t('admin_grant_moderator')}</button>
+    </div>` : ''}
+    `}
+
+    ${isAdmin && u.siteRole === 'MODERATOR' ? `
+    <div class="role-card">
+      <button class="danger-btn" id="adminRevokeModBtn">${I18N.t('admin_revoke_moderator')}</button>
+    </div>` : ''}
+  `;
+
+  const banBtn = $('adminBanBtn');
+  if (banBtn) banBtn.addEventListener('click', async () => {
+    try {
+      await Api.post('/api/admin/ban', {
+        targetUserId: u.id,
+        hours: parseInt($('adminBanHours').value || '0', 10),
+        reason: $('adminBanReason').value.trim()
+      });
+      toast('✓ ' + I18N.t('admin_ban_action'));
+    } catch (e) { toast(e.message); }
+  });
+
+  const muteBtn = $('adminMuteBtn');
+  if (muteBtn) muteBtn.addEventListener('click', async () => {
+    try {
+      const res = await Api.post('/api/admin/mute', {
+        targetUserId: u.id,
+        hours: parseInt($('adminMuteHours').value || '0', 10),
+        reason: $('adminMuteReason').value.trim()
+      });
+      u.mutedUntil = res.expiresAt;
+      u.muteReason = $('adminMuteReason').value.trim();
+      renderAdminSelectedUser(u);
+      toast('✓ ' + I18N.t('admin_mute_action'));
+    } catch (e) { toast(e.message); }
+  });
+
+  const unmuteBtn = $('adminUnmuteBtn');
+  if (unmuteBtn) unmuteBtn.addEventListener('click', async () => {
+    try {
+      await Api.post(`/api/admin/unmute/${u.id}`);
+      u.mutedUntil = 0;
+      renderAdminSelectedUser(u);
+      toast('✓');
+    } catch (e) { toast(e.message); }
+  });
+
+  const grantBtn = $('adminGrantModBtn');
+  if (grantBtn) grantBtn.addEventListener('click', async () => {
+    try {
+      await Api.post(`/api/admin/grant-moderator/${u.id}`);
+      u.siteRole = 'MODERATOR';
+      renderAdminSelectedUser(u);
+      toast('✓ ' + I18N.t('admin_grant_moderator'));
+    } catch (e) { toast(e.message); }
+  });
+
+  const revokeBtn = $('adminRevokeModBtn');
+  if (revokeBtn) revokeBtn.addEventListener('click', async () => {
+    try {
+      await Api.post(`/api/admin/revoke-moderator/${u.id}`);
+      u.siteRole = 'USER';
+      renderAdminSelectedUser(u);
+      toast('✓ ' + I18N.t('admin_revoke_moderator'));
+    } catch (e) { toast(e.message); }
+  });
+}
+
+async function loadAdminLog() {
+  try {
+    const entries = await Api.get('/api/admin/log');
+    const container = $('adminLogList');
+    container.innerHTML = '';
+    if (entries.length === 0) {
+      container.innerHTML = `<div style="color:var(--text-muted)">∅</div>`;
+      return;
+    }
+    const actionLabels = {
+      BAN: '🚫 ' + I18N.t('admin_ban_action'),
+      UNBAN: '✅ ' + I18N.t('admin_unban_action'),
+      MUTE: '🔇 ' + I18N.t('admin_mute_action'),
+      UNMUTE: '🔊 ' + I18N.t('admin_unmute_action'),
+      GRANT_MODERATOR: '🛡️ ' + I18N.t('admin_grant_moderator'),
+      REVOKE_MODERATOR: '➖ ' + I18N.t('admin_revoke_moderator')
+    };
+    entries.forEach(e => {
+      const row = document.createElement('div');
+      row.className = 'list-card';
+      row.style.flexDirection = 'column';
+      row.style.alignItems = 'flex-start';
+      const time = new Date(e.createdAt).toLocaleString();
+      row.innerHTML = `
+        <div><b>${actionLabels[e.actionType] || e.actionType}</b> — ${escapeHtml(e.actorNickname)} → ${escapeHtml(e.targetNickname)}</div>
+        <div style="font-size:12px;color:var(--text-muted);">
+          ${e.reason ? escapeHtml(e.reason) + ' · ' : ''}${e.durationHours ? e.durationHours + 'ч · ' : ''}${time}
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  } catch (e) { toast(e.message); }
+}
+
+// ============================================================================
 // ПРАВЫЙ ПАНЕЛЬ ЗВОНКА (никогда fullscreen, resizable)
 // ============================================================================
 
@@ -1231,7 +1447,7 @@ function buildParticipantEl(id, info) {
   const div = document.createElement('div');
   div.className = 'call-participant';
   div.dataset.peerId = id;
-  div.innerHTML = `<img src="${info.avatarUrl || defaultAvatar(info.nickname)}"><div class="cp-name">${escapeHtml(info.nickname)}</div>`;
+  div.innerHTML = `<img src="${info.avatarUrl || defaultAvatar(info.nickname)}"><div class="cp-name">${styledNameHtml(info.nickname, info.siteRole)}</div>`;
   if (id !== 'self' && id !== myProfile.id) {
     div.addEventListener('contextmenu', (e) => {
       e.preventDefault();
@@ -1263,7 +1479,16 @@ function updateSpeakingIndicators(speakingSet) {
   });
 }
 
-$('callAcceptBtn').addEventListener('click', () => Voice.acceptIncomingCall());
+$('callAcceptBtn').addEventListener('click', async () => {
+  try {
+    await Voice.acceptIncomingCall();
+  } catch (e) {
+    console.error(e);
+    toast('Не удалось ответить на звонок (проверьте доступ к микрофону): ' + e.message);
+    Voice.declineIncomingCall();
+    hideCallSidePanel();
+  }
+});
 $('callDeclineBtn').addEventListener('click', () => { Voice.declineIncomingCall(); hideCallSidePanel(); });
 
 $('callMuteBtn').addEventListener('click', () => {

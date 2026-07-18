@@ -1,0 +1,12 @@
+target
+data
+uploads
+.git
+.gitignore
+.idea
+*.iml
+.mvn
+mvnw
+mvnw.cmd
+README.md
+*.log

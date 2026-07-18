@@ -163,7 +163,8 @@ public class FriendController {
                     "username", u == null ? "?" : u.getUsername(),
                     "nickname", u == null ? "?" : (u.getNickname() == null ? u.getUsername() : u.getNickname()),
                     "avatarUrl", u == null || u.getAvatarUrl() == null ? "" : u.getAvatarUrl(),
-                    "online", u != null && hub.isOnline(u.getId())
+                    "online", u != null && hub.isOnline(u.getId()),
+                    "siteRole", u == null ? "USER" : u.getSiteRole().name()
             );
         }).toList();
     }

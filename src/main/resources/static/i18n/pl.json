@@ -16,7 +16,6 @@
   "confirm": "Potwierdź",
   "back": "Wstecz",
   "logout": "Wyloguj",
-
   "friends_tab": "Znajomi",
   "friends_title": "Znajomi",
   "add_friend_placeholder": "Wpisz login użytkownika",
@@ -32,7 +31,6 @@
   "no_requests": "Brak zaproszeń",
   "no_outgoing": "Brak wysłanych zaproszeń",
   "empty_state_hint": "Wybierz znajomego lub grupę po lewej, aby rozpocząć czat",
-
   "groups_title": "Grupy",
   "group_name_placeholder": "Nazwa grupy",
   "create_group": "Utwórz grupę",
@@ -46,13 +44,11 @@
   "mute_in_chat": "Wycisz na czacie",
   "unmute_in_chat": "Cofnij wyciszenie",
   "assign_role": "Przypisz rolę",
-
   "settings": "Ustawienia",
   "settings_account": "Konto",
   "settings_voice": "Głos",
   "settings_appearance": "Wygląd",
   "settings_language": "Język",
-
   "nickname_label": "Nick",
   "save": "Zapisz",
   "change": "Zmień",
@@ -65,13 +61,11 @@
   "change_password": "Zmień hasło",
   "change_email": "Zmień e-mail",
   "verify_new_email": "Kod wysłano na nowy e-mail",
-
   "mic_device": "Mikrofon",
   "mic_volume": "Głośność mikrofonu",
   "theme_label": "Motyw",
   "theme_dark": "Ciemny",
   "theme_light": "Jasny",
-
   "channels": "Kanały",
   "text_channels": "Kanały tekstowe",
   "voice_channels": "Kanały głosowe",
@@ -83,7 +77,6 @@
   "voice_channel": "Głosowy",
   "create": "Utwórz",
   "channel_limit_reached": "Osiągnięto limit (maks. 5 każdego typu)",
-
   "group_roles": "Role",
   "add_role": "Dodaj rolę",
   "role_name": "Nazwa roli",
@@ -97,7 +90,6 @@
   "slow_mode_seconds": "Antyspam, sekundy (0-60)",
   "save_role": "Zapisz",
   "delete_role": "Usuń",
-
   "type_message": "Napisz wiadomość...",
   "no_messages": "Brak wiadomości",
   "send": "Wyślij",
@@ -106,7 +98,6 @@
   "delete_message": "Usuń",
   "react": "Reakcja",
   "you_are_muted_in_chat": "Jesteś wyciszony na tym czacie",
-
   "online": "online",
   "incoming_call": "Połączenie przychodzące",
   "connecting": "Łączenie...",
@@ -118,12 +109,29 @@
   "undeafen": "Włącz dźwięk",
   "volume_for": "Głośność",
   "right_click_hint": "PPM na uczestniku podczas rozmowy — regulacja głośności",
-
   "you_were_muted_notice": "Moderator wyciszył twój mikrofon",
   "you_were_deafened_notice": "Moderator wyciszył ci dźwięk",
   "kicked_notice": "Zostałeś usunięty z grupy",
-
   "avatar_label": "Awatar",
   "choose_avatar": "Wybierz zdjęcie",
-  "close": "Zamknij"
+  "close": "Zamknij",
+  "admin_panel": "Panel administratora",
+  "admin_moderation": "Moderacja",
+  "admin_log": "Dziennik",
+  "admin_search_placeholder": "Szukaj po loginie...",
+  "search": "Szukaj",
+  "admin_registered": "Rejestracja",
+  "admin_muted_until": "Wyciszony do",
+  "admin_cannot_act_on_staff": "Nie można ukarać admina/moderatora",
+  "admin_ban_title": "Ban (po IP)",
+  "admin_hours_label": "Godziny (1-9999)",
+  "admin_reason_label": "Powód",
+  "admin_ban_action": "Zbanuj",
+  "admin_unban_action": "Odbanuj",
+  "admin_mute_title": "Wyciszenie globalne",
+  "admin_mute_action": "Wycisz",
+  "admin_unmute_action": "Cofnij wyciszenie",
+  "admin_moderator_title": "Status moderatora",
+  "admin_grant_moderator": "Nadaj moderatora",
+  "admin_revoke_moderator": "Odbierz moderatora"
 }

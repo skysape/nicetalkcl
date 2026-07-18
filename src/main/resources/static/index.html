@@ -42,6 +42,7 @@
     <div class="icon-rail">
       <button class="rail-btn" id="friendsTabBtn" title="friends">👥</button>
       <button class="rail-btn" id="createGroupTabBtn" title="create_group">➕</button>
+      <button class="rail-btn hidden" id="adminTabBtn" title="admin_panel">🛡️</button>
       <div class="rail-divider"></div>
       <div class="rail-list" id="railList"></div>
       <div class="rail-divider"></div>
@@ -160,6 +161,33 @@
       </div>
       <div class="modal-body" id="rolesList"></div>
       <button id="addRoleBtn" class="primary-btn" data-i18n="add_role">➕ Add role</button>
+    </div>
+  </div>
+
+  <!-- ============ АДМИН / МОДЕРАТОР ПАНЕЛЬ ============ -->
+  <div id="adminModal" class="modal-overlay hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <span data-i18n="admin_panel">Admin panel</span>
+        <button class="modal-close-btn" id="adminCloseBtn">✕</button>
+      </div>
+      <div class="settings-tabs">
+        <div class="settings-tab active" data-admin-pane="moderate" data-i18n="admin_moderation">Moderation</div>
+        <div class="settings-tab" data-admin-pane="log" data-i18n="admin_log">Log</div>
+      </div>
+      <div class="modal-body">
+        <div id="adminPaneModerate" class="settings-pane">
+          <div class="row-input">
+            <input type="text" id="adminSearchInput" data-i18n-placeholder="admin_search_placeholder" placeholder="Search by username...">
+            <button id="adminSearchBtn" data-i18n="search">Search</button>
+          </div>
+          <div id="adminSearchResults"></div>
+          <div id="adminSelectedUser"></div>
+        </div>
+        <div id="adminPaneLog" class="settings-pane hidden">
+          <div id="adminLogList"></div>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -36,6 +36,15 @@ public class User {
     @Column(length = 8)
     private String theme = "dark";
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private SiteRole siteRole = SiteRole.USER;
+
+    private String lastKnownIp;
+
+    @Column(nullable = false)
+    private Instant createdAt = Instant.now();
+
     private Instant lastNicknameChangeAt;
     private Instant lastUsernameChangeAt;
     private Instant lastPasswordChangeAt;
@@ -67,6 +76,15 @@ public class User {
 
     public String getTheme() { return theme; }
     public void setTheme(String theme) { this.theme = theme; }
+
+    public SiteRole getSiteRole() { return siteRole; }
+    public void setSiteRole(SiteRole siteRole) { this.siteRole = siteRole; }
+
+    public String getLastKnownIp() { return lastKnownIp; }
+    public void setLastKnownIp(String lastKnownIp) { this.lastKnownIp = lastKnownIp; }
+
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 
     public Instant getLastNicknameChangeAt() { return lastNicknameChangeAt; }
     public void setLastNicknameChangeAt(Instant v) { this.lastNicknameChangeAt = v; }

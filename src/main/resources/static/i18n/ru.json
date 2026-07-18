@@ -16,7 +16,6 @@
   "confirm": "Подтвердить",
   "back": "Назад",
   "logout": "Выйти",
-
   "friends_tab": "Друзья",
   "friends_title": "Друзья",
   "add_friend_placeholder": "Введите логин пользователя",
@@ -32,7 +31,6 @@
   "no_requests": "Нет входящих заявок",
   "no_outgoing": "Нет исходящих заявок",
   "empty_state_hint": "Выберите друга или группу слева, чтобы начать переписку",
-
   "groups_title": "Группы",
   "group_name_placeholder": "Название группы",
   "create_group": "Создать группу",
@@ -46,13 +44,11 @@
   "mute_in_chat": "Заглушить в чате",
   "unmute_in_chat": "Снять заглушение",
   "assign_role": "Назначить титул",
-
   "settings": "Настройки",
   "settings_account": "Аккаунт",
   "settings_voice": "Голос",
   "settings_appearance": "Вид",
   "settings_language": "Язык",
-
   "nickname_label": "Никнейм",
   "save": "Сохранить",
   "change": "Изменить",
@@ -65,13 +61,11 @@
   "change_password": "Сменить пароль",
   "change_email": "Сменить почту",
   "verify_new_email": "Код отправлен на новую почту",
-
   "mic_device": "Микрофон",
   "mic_volume": "Громкость микрофона",
   "theme_label": "Тема",
   "theme_dark": "Тёмная",
   "theme_light": "Светлая",
-
   "channels": "Каналы",
   "text_channels": "Текстовые каналы",
   "voice_channels": "Голосовые каналы",
@@ -83,7 +77,6 @@
   "voice_channel": "Голосовой",
   "create": "Создать",
   "channel_limit_reached": "Достигнут лимит (максимум 5 каждого типа)",
-
   "group_roles": "Титулы",
   "add_role": "Добавить титул",
   "role_name": "Название титула",
@@ -97,7 +90,6 @@
   "slow_mode_seconds": "Антиспам, секунды (0-60)",
   "save_role": "Сохранить",
   "delete_role": "Удалить",
-
   "type_message": "Написать сообщение...",
   "no_messages": "Пока нет сообщений",
   "send": "Отправить",
@@ -106,7 +98,6 @@
   "delete_message": "Удалить",
   "react": "Реакция",
   "you_are_muted_in_chat": "Вы заглушены в этом чате",
-
   "online": "в сети",
   "incoming_call": "Входящий звонок",
   "connecting": "Соединение...",
@@ -118,12 +109,29 @@
   "undeafen": "Включить звук",
   "volume_for": "Громкость",
   "right_click_hint": "ПКМ по участнику во время звонка — регулировка громкости",
-
   "you_were_muted_notice": "Модератор заглушил ваш микрофон",
   "you_were_deafened_notice": "Модератор выключил вам звук",
   "kicked_notice": "Вас исключили из группы",
-
   "avatar_label": "Аватарка",
   "choose_avatar": "Выбрать фото",
-  "close": "Закрыть"
+  "close": "Закрыть",
+  "admin_panel": "Админ-панель",
+  "admin_moderation": "Модерация",
+  "admin_log": "Журнал",
+  "admin_search_placeholder": "Поиск по логину...",
+  "search": "Найти",
+  "admin_registered": "Регистрация",
+  "admin_muted_until": "Замьючен до",
+  "admin_cannot_act_on_staff": "Нельзя применять санкции к админу/модератору",
+  "admin_ban_title": "Бан (по IP)",
+  "admin_hours_label": "Часы (1-9999)",
+  "admin_reason_label": "Причина",
+  "admin_ban_action": "Забанить",
+  "admin_unban_action": "Разбанить",
+  "admin_mute_title": "Мут по всему сайту",
+  "admin_mute_action": "Замьютить",
+  "admin_unmute_action": "Размьютить",
+  "admin_moderator_title": "Статус модератора",
+  "admin_grant_moderator": "Выдать модерку",
+  "admin_revoke_moderator": "Забрать модерку"
 }
